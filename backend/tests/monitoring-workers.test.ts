@@ -187,6 +187,7 @@ describe("Phase 8 M5 Structured Logging, Health/Readiness, Alerting & Workers", 
     const mockWebhook = "whsec_" + "abcdef123456";
     const mockRzpTest = "rzp_" + "test_SecretValue12345";
     const mockDbUrl = "postgresql://" + "millet_user:secretPass@localhost:5432/milletconnect";
+    const mockKycKey = crypto.randomBytes(16).toString("hex");
 
     const redacted = redactSensitiveData({
       password: "MySuperSecretPassword1!",
@@ -195,7 +196,7 @@ describe("Phase 8 M5 Structured Logging, Health/Readiness, Alerting & Workers", 
       ifscCode: "SBIN0001234",
       webhook_secret: mockWebhook,
       nested: {
-        kycEncryptionKey: "0123456789abcdef0123456789abcdef",
+        kycEncryptionKey: mockKycKey,
         url: mockDbUrl,
         razorpayNote: `key ${mockRzpTest} and Bearer ${mockShortJwt}`,
       },
@@ -213,6 +214,7 @@ describe("Phase 8 M5 Structured Logging, Health/Readiness, Alerting & Workers", 
     expect(serialized).not.toContain("MySuperSecretPassword1!");
     expect(serialized).not.toContain("secretPass");
     expect(serialized).not.toContain(mockRzpTest);
+    expect(serialized).not.toContain(mockKycKey);
     expect(serialized).not.toContain("12345678901234");
 
     const line = formatStructuredLog({

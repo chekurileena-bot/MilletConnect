@@ -55,6 +55,11 @@ jobs:
         run: npm run build
 
       - name: Backend Vitest unit & RBAC suite
+        env:
+          NODE_ENV: test
+          APP_ENV: local
+          RAZORPAY_MODE: test
+          PAYOUTS_ENABLED: "false"
         run: npm test
 
   frontend-quality:

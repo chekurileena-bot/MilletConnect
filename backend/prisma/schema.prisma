@@ -1,0 +1,1782 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  FARMER
+  BUYER
+  ADMIN
+  LOGISTICS_PARTNER
+}
+
+enum VerificationStatus {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum WeightUnit {
+  KG
+  QUINTAL
+  TONNE
+}
+
+enum MilletType {
+  RAGI
+  JOWAR
+  BAJRA
+  FOXTAIL
+  LITTLE
+  KODO
+}
+
+enum BuyerCategory {
+  D2C_BRAND
+  INSTITUTIONAL
+  PROCESSOR
+}
+
+enum KycDocumentType {
+  FPO_REGISTRATION
+  LAND_RECORD_7_12
+  BANK_CANCELLED_CHEQUE
+  FARMER_DECLARATION
+  GST_CERTIFICATE
+  FSSAI_LICENSE
+  INCORPORATION_CERTIFICATE
+  PAN_CARD_MASKED
+  VEHICLE_RC
+  TRANSPORT_LICENSE
+  INSURANCE_CERTIFICATE
+}
+
+enum VerificationAction {
+  SUBMITTED
+  UNDER_REVIEW
+  RESUBMISSION_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum MalwareScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  FAILED
+}
+
+enum HarvestSeason {
+  KHARIF
+  RABI
+  ZAID
+  PERENNIAL
+}
+
+enum CultivationPractice {
+  CONVENTIONAL
+  ORGANIC_CLAIMED
+  ORGANIC_VERIFIED
+  NATURAL_ZBNF
+}
+
+enum CropListingStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  SOLD_OUT
+  ARCHIVED
+}
+
+enum BatchStatus {
+  AVAILABLE
+  LOW_STOCK
+  RESERVED
+  DEPLETED
+  QUARANTINED
+  ARCHIVED
+}
+
+enum InventoryAdjustmentType {
+  INITIAL_STOCK
+  ADD_STOCK
+  RESERVE
+  RELEASE_RESERVATION
+  MARK_SOLD
+  MARK_DAMAGED
+  CORRECTION
+}
+
+enum GrainGrade {
+  GRADE_A
+  GRADE_B
+  EXPORT_GRADE
+  STANDARD
+}
+
+enum QualityCertificationStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum BatchMovementType {
+  HARVEST_INTAKE
+  WAREHOUSE_IN
+  WAREHOUSE_TRANSFER
+  QUALITY_SAMPLING
+  DISPATCH_OUT
+}
+
+enum TraceabilityStage {
+  SOWN
+  HARVESTED
+  CLEANED_AND_GRADED
+  WAREHOUSE_STORED
+  QUALITY_TESTED
+  QUALITY_CERTIFIED
+  READY_FOR_DISPATCH
+  DISPATCHED
+}
+
+enum QuotationRequestStatus {
+  OPEN
+  NEGOTIATING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+enum NegotiationActionType {
+  INITIAL_OFFER
+  COUNTER_OFFER
+  ACCEPT_OFFER
+  REJECT_OFFER
+  WITHDRAW_OFFER
+  EXPIRE_OFFER
+}
+
+enum QuotationStatus {
+  ACTIVE
+  ACCEPTED
+  EXPIRED
+  CONVERTED_TO_ORDER
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PROCESSING
+  READY_FOR_DISPATCH
+  DISPATCHED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+  DISPUTED
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+enum NotificationType {
+  NEW_QUOTATION_REQUEST
+  COUNTEROFFER_RECEIVED
+  OFFER_ACCEPTED
+  OFFER_REJECTED
+  QUOTATION_EXPIRED
+  BULK_ORDER_CREATED
+  ORDER_CONFIRMED
+  ORDER_DISPATCHED
+  ORDER_DELIVERED
+  ORDER_CANCELLED
+  DISPUTE_RAISED
+  SHIPMENT_CREATED
+  SHIPMENT_PARTNER_ASSIGNED
+  SHIPMENT_PICKUP_SCHEDULED
+  SHIPMENT_PICKED_UP
+  SHIPMENT_DISPATCHED
+  SHIPMENT_IN_TRANSIT
+  SHIPMENT_DELAYED
+  SHIPMENT_OUT_FOR_DELIVERY
+  SHIPMENT_DELIVERED
+  SHIPMENT_DELIVERY_FAILED
+  SHIPMENT_RETURN_INITIATED
+  SHIPMENT_RETURNED
+  SHIPMENT_EXCEPTION_RAISED
+  SHIPMENT_EXCEPTION_RESOLVED
+  PAYMENT_INITIATED
+  PAYMENT_VERIFICATION_PENDING
+  PAYMENT_CAPTURED
+  PAYMENT_FAILED
+  REFUND_REQUESTED
+  REFUND_APPROVED
+  REFUND_REJECTED
+  REFUND_PROCESSING
+  REFUND_PROCESSED
+  REFUND_FAILED
+  EARNING_ELIGIBLE
+  SETTLEMENT_CREATED
+  SETTLEMENT_APPROVED
+  SETTLEMENT_REJECTED
+  SETTLEMENT_ON_HOLD
+  PAYOUT_PROCESSING
+  PAYOUT_COMPLETED
+  PAYOUT_FAILED
+}
+
+enum ShipmentStatus {
+  CREATED
+  PARTNER_ASSIGNED
+  PICKUP_SCHEDULED
+  PICKED_UP
+  AT_ORIGIN_WAREHOUSE
+  IN_TRANSIT
+  AT_DESTINATION_WAREHOUSE
+  OUT_FOR_DELIVERY
+  DELIVERED
+  DELIVERY_FAILED
+  RETURN_INITIATED
+  RETURNED
+  CANCELLED
+}
+
+enum ShipmentDocumentType {
+  PICKUP_PROOF
+  DELIVERY_PROOF
+  DISPATCH_MANIFEST
+  WAYBILL
+  RETURN_RECEIPT
+  EXCEPTION_EVIDENCE
+}
+
+enum ProofStage {
+  PICKUP
+  DELIVERY
+}
+
+enum ShipmentExceptionType {
+  DAMAGE
+  DELAY
+  MISSING_ITEMS
+  DELIVERY_FAILED
+  QUALITY_ISSUE
+  ROUTE_DISRUPTION
+  OTHER
+}
+
+enum ExceptionSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ShipmentExceptionStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+enum PaymentGatewayProvider {
+  RAZORPAY
+  MANUAL_OFFLINE
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  CANCELLED
+  EXPIRED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum PaymentAttemptStatus {
+  INITIATED
+  PENDING_GATEWAY
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  EXPIRED
+  ABANDONED
+}
+
+enum PaymentTransactionType {
+  PAYMENT_AUTHORIZED
+  PAYMENT_CAPTURED
+  PAYMENT_FAILED
+  REFUND_INITIATED
+  REFUND_PROCESSED
+  REFUND_FAILED
+  SETTLEMENT_INITIATED
+  SETTLEMENT_COMPLETED
+  SETTLEMENT_FAILED
+  ADJUSTMENT
+}
+
+enum WebhookProcessingStatus {
+  RECEIVED
+  VERIFIED
+  PROCESSING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum RefundStatus {
+  CREATED
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  PROCESSING
+  PROCESSED
+  FAILED
+  CANCELLED
+}
+
+enum RefundAttemptStatus {
+  INITIATED
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+enum EarningEntryType {
+  ORDER_PROCEEDS
+  COMPENSATING_ADJUSTMENT
+}
+
+enum EarningEligibilityStatus {
+  PENDING_ELIGIBILITY
+  ELIGIBLE
+  BLOCKED_DISPUTE
+  BLOCKED_REFUND
+  RESERVED_IN_SETTLEMENT
+  SETTLED
+  REVERSED
+}
+
+enum SettlementStatus {
+  PENDING
+  APPROVED
+  ON_HOLD
+  PROCESSING
+  COMPLETED
+  FAILED
+  REJECTED
+  CANCELLED
+}
+
+enum SettlementLineItemType {
+  GROSS_ORDER_PROCEEDS
+  PLATFORM_FEE
+  FEE_GST
+  TDS_WITHHOLDING
+  REFUND_OFFSET
+  RETURN_DEDUCTION
+  DISPUTE_HOLD_RELEASE
+  ADMIN_ADJUSTMENT
+}
+
+enum PayoutAttemptStatus {
+  INITIATED
+  PROCESSING
+  PROCESSED
+  FAILED
+  REVERSED
+}
+
+enum PayoutProvider {
+  RAZORPAYX
+  MANUAL_BANK_TRANSFER
+}
+
+model User {
+  id                  String     @id @default(uuid())
+  email               String     @unique
+  phone               String?    @unique
+  passwordHash        String
+  fullName            String
+  role                UserRole
+  isActive            Boolean    @default(true)
+  country             String     @default("IN")
+  currency            String     @default("INR")
+  timezone            String     @default("Asia/Kolkata")
+  preferredWeightUnit WeightUnit @default(KG)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  refreshTokens         RefreshToken[]
+  farmerProfile         FarmerProfile?
+  buyerProfile          BuyerProfile?
+  logisticsProfile      LogisticsProfile?
+  auditLogs             AuditLog[]
+  kycDocuments             KycDocument[]
+  targetVerifications      VerificationHistory[]    @relation("TargetVerifications")
+  reviewedVerifications    VerificationHistory[]    @relation("ReviewedVerifications")
+  inventoryAdjustments     InventoryAdjustment[]
+  submittedCertifications  QualityCertification[]   @relation("SubmittedCertifications")
+  reviewedCertifications   QualityCertification[]   @relation("ReviewedCertifications")
+  batchMovements           BatchMovement[]
+  traceabilityEvents       BatchTraceabilityEvent[]
+  sentNegotiationOffers    NegotiationOffer[]       @relation("SentOffers")
+  receivedNegotiationOffers NegotiationOffer[]      @relation("ReceivedOffers")
+  negotiationMessages      NegotiationMessage[]
+  orderStatusUpdates       OrderStatusHistory[]
+  raisedDisputes           OrderDispute[]           @relation("RaisedDisputes")
+  resolvedDisputes         OrderDispute[]           @relation("ResolvedDisputes")
+  notifications            Notification[]
+  createdShipments         Shipment[]               @relation("CreatedShipments")
+  shipmentAssignments      ShipmentAssignment[]     @relation("AssignedShipmentsBy")
+  shipmentStatusUpdates    ShipmentStatusHistory[]
+  shipmentTrackingEvents   ShipmentTrackingEvent[]
+  uploadedShipmentDocs     ShipmentDocument[]
+  recordedDeliveryProofs   DeliveryProof[]
+  raisedShipmentExceptions ShipmentException[]      @relation("RaisedShipmentExceptions")
+  resolvedShipmentExceptions ShipmentException[]    @relation("ResolvedShipmentExceptions")
+  createdPayments        Payment[]                @relation("CreatedPayments")
+  paymentTransactions    PaymentTransaction[]     @relation("ActorPaymentTransactions")
+  requestedRefunds       Refund[]                 @relation("RequestedRefunds")
+  approvedRefunds        Refund[]                 @relation("ApprovedRefunds")
+  rejectedRefunds        Refund[]                 @relation("RejectedRefunds")
+  verifiedBankAccounts   FarmerBankAccount[]      @relation("VerifiedBankAccounts")
+  requestedSettlements   FarmerSettlement[]       @relation("RequestedSettlements")
+  approvedSettlements    FarmerSettlement[]       @relation("ApprovedSettlements")
+  rejectedSettlements    FarmerSettlement[]       @relation("RejectedSettlements")
+  requestedAdjustments   FinancialAdjustment[]    @relation("RequestedAdjustments")
+  approvedAdjustments    FinancialAdjustment[]    @relation("ApprovedAdjustments")
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model FarmerProfile {
+  id                     String             @id @default(uuid())
+  userId                 String             @unique
+  farmOrFpoName          String
+  isFpo                  Boolean            @default(false)
+  state                  String
+  district               String
+  village                String?
+  addressLine            String?
+  pinCode                String?
+  landAreaAcres          Decimal?           @db.Decimal(10, 2)
+  farmingExperienceYears Int?
+  primaryMillets         MilletType[]
+  identityReferenceLast4 String?
+  verificationConsentAt  DateTime?
+  verificationStatus     VerificationStatus @default(PENDING)
+  verificationNotes      String?
+  resubmissionCount      Int                @default(0)
+  lastSubmittedAt        DateTime?
+  reviewedById           String?
+  verifiedAt             DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cropListings     CropListing[]
+  inventoryBatches InventoryBatch[]
+  quotationRequests QuotationRequest[]
+  quotations        Quotation[]
+  purchaseOrders    PurchaseOrder[]
+  shipments         Shipment[]
+  bankAccounts      FarmerBankAccount[]
+  earnings          FarmerEarning[]
+  settlements       FarmerSettlement[]
+  adjustments       FinancialAdjustment[]
+
+  @@index([state, district])
+  @@index([verificationStatus])
+}
+
+model BuyerProfile {
+  id                    String             @id @default(uuid())
+  userId                String             @unique
+  organizationName      String
+  buyerCategory         BuyerCategory      @default(D2C_BRAND)
+  gstin                 String?
+  fssaiNumber           String?
+  panMasked             String?
+  state                 String
+  city                  String
+  addressLine           String?
+  pinCode               String?
+  verificationConsentAt DateTime?
+  verificationStatus    VerificationStatus @default(PENDING)
+  verificationNotes     String?
+  resubmissionCount     Int                @default(0)
+  lastSubmittedAt       DateTime?
+  reviewedById          String?
+  verifiedAt            DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  favourites     BuyerFavourite[]
+  savedSearches  BuyerSavedSearch[]
+  searchHistory  BuyerSearchHistory[]
+  recentlyViewed BuyerRecentlyViewed[]
+  quotationRequests QuotationRequest[]
+  quotations        Quotation[]
+  purchaseOrders    PurchaseOrder[]
+  shipments         Shipment[]
+  payments          Payment[]
+
+  @@index([buyerCategory])
+  @@index([verificationStatus])
+}
+
+model LogisticsProfile {
+  id                    String             @id @default(uuid())
+  userId                String             @unique
+  companyName           String
+  fleetSize             Int                @default(1)
+  serviceStates         String[]
+  vehicleTypes          String[]
+  registrationNumber    String?
+  addressLine           String?
+  pinCode               String?
+  verificationConsentAt DateTime?
+  verificationStatus    VerificationStatus @default(PENDING)
+  verificationNotes     String?
+  resubmissionCount     Int                @default(0)
+  lastSubmittedAt       DateTime?
+  reviewedById          String?
+  verifiedAt            DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shipments           Shipment[]
+  shipmentAssignments ShipmentAssignment[] @relation("CurrentLogisticsAssignments")
+  previousAssignments ShipmentAssignment[] @relation("PreviousLogisticsAssignments")
+
+  @@index([verificationStatus])
+}
+
+model KycDocument {
+  id               String             @id @default(uuid())
+  userId           String
+  role             UserRole
+  documentType     KycDocumentType
+  maskedIdentifier String?
+  storageKey       String             @unique
+  originalFileName String
+  mimeType         String
+  fileSizeBytes    Int
+  sha256Checksum   String
+  encryptionIv     String
+  encryptionTag    String
+  scanStatus       MalwareScanStatus  @default(PENDING)
+  scanDetails      String?
+  status           VerificationStatus @default(PENDING)
+  retentionUntil   DateTime
+  deletedAt        DateTime?
+  uploadedAt       DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([role, documentType])
+  @@index([retentionUntil])
+}
+
+model VerificationHistory {
+  id             String             @id @default(uuid())
+  targetUserId   String
+  reviewerId     String?
+  role           UserRole
+  action         VerificationAction
+  previousStatus VerificationStatus
+  newStatus      VerificationStatus
+  reason         String?
+  notes          String?
+  createdAt      DateTime           @default(now())
+
+  targetUser User  @relation("TargetVerifications", fields: [targetUserId], references: [id], onDelete: Cascade)
+  reviewer   User? @relation("ReviewedVerifications", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([targetUserId, createdAt])
+  @@index([reviewerId])
+}
+
+model MilletVariety {
+  id             String     @id @default(uuid())
+  code           MilletType @unique
+  commonName     String
+  englishName    String
+  botanicalName  String
+  majorStates    String[]
+  climateProfile String
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  resource   String
+  resourceId String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([resource, resourceId])
+  @@index([createdAt])
+}
+
+model Warehouse {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  name           String
+  state          String
+  district       String
+  city           String
+  pinCode        String
+  capacityTonnes Decimal  @db.Decimal(10, 2)
+  storageType    String
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  batches       InventoryBatch[]
+  movementsFrom BatchMovement[]  @relation("FromWarehouse")
+  movementsTo   BatchMovement[]  @relation("ToWarehouse")
+  shipments     Shipment[]
+
+  @@index([state, district])
+  @@index([isActive])
+}
+
+model CropListing {
+  id                       String              @id @default(uuid())
+  farmerProfileId          String
+  milletType               MilletType
+  varietyName              String
+  title                    String
+  description              String?
+  quantity                 Decimal             @db.Decimal(12, 3)
+  weightUnit               WeightUnit          @default(QUINTAL)
+  quantityKg               Decimal             @db.Decimal(14, 3)
+  pricePerUnitInr          Decimal             @db.Decimal(12, 2)
+  pricePerKgInr            Decimal             @db.Decimal(12, 2)
+  minOrderQtyKg            Decimal?            @db.Decimal(12, 3)
+  harvestDate              DateTime
+  harvestSeason            HarvestSeason
+  cultivationState         String
+  cultivationDistrict      String
+  cultivationVillage       String?
+  cultivationPractice      CultivationPractice @default(CONVENTIONAL)
+  organicEvidenceSubmitted Boolean             @default(false)
+  organicVerified          Boolean             @default(false)
+  imageUrls                String[]
+  status                   CropListingStatus   @default(DRAFT)
+  archivedAt               DateTime?
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+
+  farmerProfile     FarmerProfile         @relation(fields: [farmerProfileId], references: [id], onDelete: Cascade)
+  batches           InventoryBatch[]
+  favouritedBy      BuyerFavourite[]
+  recentlyViewed    BuyerRecentlyViewed[]
+  quotationRequests QuotationRequest[]
+  quotations        Quotation[]
+  orderItems        PurchaseOrderItem[]
+
+  @@index([farmerProfileId, status])
+  @@index([milletType, status])
+  @@index([cultivationState])
+  @@index([status, pricePerKgInr])
+  @@index([status, createdAt])
+  @@index([status, organicVerified])
+  @@index([status, harvestSeason])
+}
+
+model InventoryBatch {
+  id                  String      @id @default(uuid())
+  batchCode           String      @unique
+  cropListingId       String
+  farmerProfileId     String
+  warehouseId         String?
+  initialQtyKg        Decimal     @db.Decimal(14, 3)
+  availableQtyKg      Decimal     @db.Decimal(14, 3)
+  reservedQtyKg       Decimal     @default(0) @db.Decimal(14, 3)
+  soldQtyKg           Decimal     @default(0) @db.Decimal(14, 3)
+  damagedQtyKg        Decimal     @default(0) @db.Decimal(14, 3)
+  lowStockThresholdKg Decimal     @default(100) @db.Decimal(14, 3)
+  isLowStock          Boolean     @default(false)
+  status              BatchStatus @default(AVAILABLE)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  cropListing        CropListing              @relation(fields: [cropListingId], references: [id], onDelete: Cascade)
+  farmerProfile      FarmerProfile            @relation(fields: [farmerProfileId], references: [id], onDelete: Cascade)
+  warehouse          Warehouse?               @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
+  adjustments        InventoryAdjustment[]
+  certifications     QualityCertification[]
+  movements          BatchMovement[]
+  traceabilityEvents BatchTraceabilityEvent[]
+  quotationRequests  QuotationRequest[]
+  quotations         Quotation[]
+  orderItems         PurchaseOrderItem[]
+  shipmentItems      ShipmentItem[]
+
+  @@index([farmerProfileId, status])
+  @@index([cropListingId])
+  @@index([warehouseId])
+  @@index([isLowStock])
+}
+
+model InventoryAdjustment {
+  id                  String                  @id @default(uuid())
+  batchId             String
+  actorId             String
+  adjustmentType      InventoryAdjustmentType
+  quantityDeltaKg     Decimal                 @db.Decimal(14, 3)
+  previousAvailableKg Decimal                 @db.Decimal(14, 3)
+  newAvailableKg      Decimal                 @db.Decimal(14, 3)
+  reason              String
+  createdAt           DateTime                @default(now())
+
+  batch InventoryBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  actor User           @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([batchId, createdAt])
+  @@index([actorId])
+}
+
+model QualityCertification {
+  id                   String                     @id @default(uuid())
+  batchId              String
+  submittedById        String
+  reviewedById         String?
+  moisturePercent      Decimal                    @db.Decimal(5, 2)
+  grainPurityPercent   Decimal                    @db.Decimal(5, 2)
+  foreignMatterPercent Decimal                    @db.Decimal(5, 2)
+  grainGrade           GrainGrade
+  inspectionDate       DateTime
+  labName              String
+  certificationRef     String
+  isOrganicCert        Boolean                    @default(false)
+  reportStorageKey     String?
+  reportOriginalName   String?
+  reportMimeType       String?
+  reportFileSizeBytes  Int?
+  reportSha256         String?
+  reportIv             String?
+  reportTag            String?
+  status               QualityCertificationStatus @default(UNDER_REVIEW)
+  adminRemarks         String?
+  reviewedAt           DateTime?
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  batch       InventoryBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  submittedBy User           @relation("SubmittedCertifications", fields: [submittedById], references: [id], onDelete: Cascade)
+  reviewedBy  User?          @relation("ReviewedCertifications", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([batchId, status])
+  @@index([status, createdAt])
+}
+
+model BatchMovement {
+  id              String            @id @default(uuid())
+  batchId         String
+  fromWarehouseId String?
+  toWarehouseId   String?
+  actorId         String
+  movementType    BatchMovementType
+  quantityKg      Decimal           @db.Decimal(14, 3)
+  locationLabel   String
+  notes           String?
+  movedAt         DateTime          @default(now())
+
+  batch         InventoryBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  fromWarehouse Warehouse?     @relation("FromWarehouse", fields: [fromWarehouseId], references: [id], onDelete: SetNull)
+  toWarehouse   Warehouse?     @relation("ToWarehouse", fields: [toWarehouseId], references: [id], onDelete: SetNull)
+  actor         User           @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([batchId, movedAt])
+}
+
+model BatchTraceabilityEvent {
+  id           String            @id @default(uuid())
+  batchId      String
+  stage        TraceabilityStage
+  title        String
+  location     String
+  details      String?
+  isPublic     Boolean           @default(true)
+  recordedById String?
+  occurredAt   DateTime          @default(now())
+
+  batch      InventoryBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  recordedBy User?          @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([batchId, occurredAt])
+}
+
+model BuyerFavourite {
+  id             String   @id @default(uuid())
+  buyerProfileId String
+  cropListingId  String
+  createdAt      DateTime @default(now())
+
+  buyerProfile BuyerProfile @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+  cropListing  CropListing  @relation(fields: [cropListingId], references: [id], onDelete: Cascade)
+
+  @@unique([buyerProfileId, cropListingId])
+  @@index([buyerProfileId, createdAt])
+}
+
+model BuyerSavedSearch {
+  id             String   @id @default(uuid())
+  buyerProfileId String
+  name           String
+  query          String?
+  filters        Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  buyerProfile BuyerProfile @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+
+  @@index([buyerProfileId, updatedAt])
+}
+
+model BuyerSearchHistory {
+  id             String   @id @default(uuid())
+  buyerProfileId String
+  query          String?
+  filters        Json
+  resultCount    Int      @default(0)
+  searchedAt     DateTime @default(now())
+
+  buyerProfile BuyerProfile @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+
+  @@index([buyerProfileId, searchedAt])
+}
+
+model BuyerRecentlyViewed {
+  id             String   @id @default(uuid())
+  buyerProfileId String
+  cropListingId  String
+  viewedAt       DateTime @default(now())
+
+  buyerProfile BuyerProfile @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+  cropListing  CropListing  @relation(fields: [cropListingId], references: [id], onDelete: Cascade)
+
+  @@unique([buyerProfileId, cropListingId])
+  @@index([buyerProfileId, viewedAt])
+}
+
+model QuotationRequest {
+  id                     String                 @id @default(uuid())
+  requestNumber          String                 @unique
+  buyerProfileId         String
+  farmerProfileId        String
+  cropListingId          String
+  batchId                String
+  requestedQuantity      Decimal                @db.Decimal(12, 3)
+  weightUnit             WeightUnit             @default(QUINTAL)
+  requestedQtyKg         Decimal                @db.Decimal(14, 3)
+  proposedPricePerUnitInr Decimal               @db.Decimal(12, 2)
+  proposedPricePerKgInr  Decimal                @db.Decimal(12, 2)
+  currentQuantity        Decimal                @db.Decimal(12, 3)
+  currentQtyKg           Decimal                @db.Decimal(14, 3)
+  currentPricePerUnitInr Decimal                @db.Decimal(12, 2)
+  currentPricePerKgInr   Decimal                @db.Decimal(12, 2)
+  lastOfferByUserId      String
+  deliveryCity           String
+  deliveryState          String
+  deliveryPinCode        String
+  preferredDeliveryDate  DateTime
+  buyerRequirements      String?
+  validityExpiresAt      DateTime
+  status                 QuotationRequestStatus @default(OPEN)
+  acceptedAt             DateTime?
+  rejectedAt             DateTime?
+  cancelledAt            DateTime?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+
+  buyerProfile  BuyerProfile         @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+  farmerProfile FarmerProfile        @relation(fields: [farmerProfileId], references: [id], onDelete: Cascade)
+  cropListing   CropListing          @relation(fields: [cropListingId], references: [id], onDelete: Cascade)
+  batch         InventoryBatch       @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  offers        NegotiationOffer[]
+  messages      NegotiationMessage[]
+  quotation     Quotation?
+
+  @@index([buyerProfileId, status])
+  @@index([farmerProfileId, status])
+  @@index([validityExpiresAt])
+}
+
+model NegotiationOffer {
+  id                     String                @id @default(uuid())
+  quotationRequestId     String
+  senderUserId           String
+  receiverUserId         String
+  action                 NegotiationActionType
+  offeredPricePerUnitInr Decimal               @db.Decimal(12, 2)
+  offeredPricePerKgInr   Decimal               @db.Decimal(12, 2)
+  offeredQuantity        Decimal               @db.Decimal(12, 3)
+  offeredQtyKg           Decimal               @db.Decimal(14, 3)
+  notes                  String?
+  expiresAt              DateTime?
+  createdAt              DateTime              @default(now())
+
+  quotationRequest QuotationRequest @relation(fields: [quotationRequestId], references: [id], onDelete: Cascade)
+  sender           User             @relation("SentOffers", fields: [senderUserId], references: [id], onDelete: Cascade)
+  receiver         User             @relation("ReceivedOffers", fields: [receiverUserId], references: [id], onDelete: Cascade)
+
+  @@index([quotationRequestId, createdAt])
+}
+
+model NegotiationMessage {
+  id                 String   @id @default(uuid())
+  quotationRequestId String
+  senderUserId       String
+  message            String
+  createdAt          DateTime @default(now())
+
+  quotationRequest QuotationRequest @relation(fields: [quotationRequestId], references: [id], onDelete: Cascade)
+  sender           User             @relation(fields: [senderUserId], references: [id], onDelete: Cascade)
+
+  @@index([quotationRequestId, createdAt])
+}
+
+model Quotation {
+  id                    String          @id @default(uuid())
+  quotationNumber       String          @unique
+  quotationRequestId    String          @unique
+  buyerProfileId        String
+  farmerProfileId       String
+  cropListingId         String
+  batchId               String
+  quantity              Decimal         @db.Decimal(12, 3)
+  weightUnit            WeightUnit
+  quantityKg            Decimal         @db.Decimal(14, 3)
+  agreedPricePerUnitInr Decimal         @db.Decimal(12, 2)
+  agreedPricePerKgInr   Decimal         @db.Decimal(12, 2)
+  subtotalInr           Decimal         @db.Decimal(14, 2)
+  taxInr                Decimal         @default(0) @db.Decimal(14, 2)
+  totalAmountInr        Decimal         @db.Decimal(14, 2)
+  totalAmountPaise      BigInt
+  deliveryTerms         String
+  validUntil            DateTime
+  status                QuotationStatus @default(ACCEPTED)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  quotationRequest QuotationRequest @relation(fields: [quotationRequestId], references: [id], onDelete: Cascade)
+  buyerProfile     BuyerProfile     @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+  farmerProfile    FarmerProfile    @relation(fields: [farmerProfileId], references: [id], onDelete: Cascade)
+  cropListing      CropListing      @relation(fields: [cropListingId], references: [id], onDelete: Cascade)
+  batch            InventoryBatch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  purchaseOrder    PurchaseOrder?
+
+  @@index([buyerProfileId, status])
+  @@index([farmerProfileId, status])
+}
+
+model PurchaseOrder {
+  id                   String      @id @default(uuid())
+  orderNumber          String      @unique
+  quotationId          String      @unique
+  buyerProfileId       String
+  farmerProfileId      String
+  deliveryAddress      String
+  deliveryCity         String
+  deliveryState        String
+  deliveryPinCode      String
+  deliveryInstructions String?
+  expectedDeliveryDate DateTime
+  subtotalInr          Decimal     @db.Decimal(14, 2)
+  taxInr               Decimal     @default(0) @db.Decimal(14, 2)
+  platformChargeInr    Decimal     @default(0) @db.Decimal(14, 2)
+  totalAmountInr       Decimal     @db.Decimal(14, 2)
+  totalAmountPaise     BigInt
+  status               OrderStatus @default(PENDING_CONFIRMATION)
+  cancelledAt          DateTime?
+  deliveredAt          DateTime?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  quotation     Quotation            @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  buyerProfile  BuyerProfile         @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+  farmerProfile FarmerProfile        @relation(fields: [farmerProfileId], references: [id], onDelete: Cascade)
+  items         PurchaseOrderItem[]
+  statusHistory OrderStatusHistory[]
+  paymentRecord OrderPaymentRecord?
+  disputes      OrderDispute[]
+  shipments     Shipment[]
+  payments      Payment[]
+  refunds       Refund[]
+  earnings      FarmerEarning[]
+  adjustments   FinancialAdjustment[]
+
+  @@index([buyerProfileId, status])
+  @@index([farmerProfileId, status])
+  @@index([status, createdAt])
+}
+
+model PurchaseOrderItem {
+  id                 String     @id @default(uuid())
+  orderId            String
+  cropListingId      String
+  batchId            String
+  milletType         MilletType
+  varietyName        String
+  quantity           Decimal    @db.Decimal(12, 3)
+  weightUnit         WeightUnit
+  quantityKg         Decimal    @db.Decimal(14, 3)
+  agreedUnitPriceInr Decimal    @db.Decimal(12, 2)
+  agreedPricePerKgInr Decimal   @db.Decimal(12, 2)
+  lineTotalInr       Decimal    @db.Decimal(14, 2)
+
+  order       PurchaseOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  cropListing CropListing    @relation(fields: [cropListingId], references: [id], onDelete: Restrict)
+  batch       InventoryBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  shipmentItems ShipmentItem[]
+  earnings    FarmerEarning[]
+
+  @@index([orderId])
+  @@index([batchId])
+}
+
+model OrderStatusHistory {
+  id             String       @id @default(uuid())
+  orderId        String
+  previousStatus OrderStatus?
+  newStatus      OrderStatus
+  updatedById    String
+  remarks        String?
+  createdAt      DateTime     @default(now())
+
+  order     PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  updatedBy User          @relation(fields: [updatedById], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+}
+
+model OrderPaymentRecord {
+  id                  String   @id @default(uuid())
+  orderId             String   @unique
+  status              String   @default("NOT_INITIATED")
+  currency            String   @default("INR")
+  expectedAmountPaise BigInt
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  order               PurchaseOrder        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  paymentTransactions PaymentTransaction[]
+}
+
+model OrderDispute {
+  id              String        @id @default(uuid())
+  orderId         String
+  raisedByUserId  String
+  resolvedById    String?
+  reason          String
+  description     String
+  status          DisputeStatus @default(OPEN)
+  resolutionNotes String?
+  resolvedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  order      PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  raisedBy   User          @relation("RaisedDisputes", fields: [raisedByUserId], references: [id], onDelete: Cascade)
+  resolvedBy User?         @relation("ResolvedDisputes", fields: [resolvedById], references: [id], onDelete: SetNull)
+  refunds    Refund[]
+
+  @@index([orderId, status])
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id         String           @id @default(uuid())
+  userId     String
+  type       NotificationType
+  title      String
+  message    String
+  entityType String?
+  entityId   String?
+  isRead     Boolean          @default(false)
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model Shipment {
+  id                  String         @id @default(uuid())
+  shipmentNumber      String         @unique
+  orderId             String
+  farmerProfileId     String
+  buyerProfileId      String
+  logisticsProfileId  String?
+  createdById         String
+  originWarehouseId   String?
+  status              ShipmentStatus @default(CREATED)
+  originLabel         String
+  originDistrict      String
+  originState         String
+  originPinCode       String?
+  dispatchAddress     String?
+  destinationLabel    String
+  destinationCity     String
+  destinationState    String
+  destinationPinCode  String
+  deliveryAddress     String
+  vehicleNumber       String?
+  driverName          String?
+  driverPhoneMasked   String?
+  ewayBillNumber      String?
+  totalWeightKg       Decimal        @db.Decimal(14, 3)
+  weightUnit          WeightUnit     @default(QUINTAL)
+  estimatedPickupAt   DateTime?
+  actualPickupAt      DateTime?
+  estimatedDeliveryAt DateTime?
+  actualDeliveryAt    DateTime?
+  isDelayed           Boolean        @default(false)
+  delayReason         String?
+  failureReason       String?
+  cancelledAt         DateTime?
+  notes               String?
+  idempotencyKey      String?        @unique
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  order            PurchaseOrder           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  farmerProfile    FarmerProfile           @relation(fields: [farmerProfileId], references: [id], onDelete: Cascade)
+  buyerProfile     BuyerProfile            @relation(fields: [buyerProfileId], references: [id], onDelete: Cascade)
+  logisticsProfile LogisticsProfile?       @relation(fields: [logisticsProfileId], references: [id], onDelete: SetNull)
+  createdBy        User                    @relation("CreatedShipments", fields: [createdById], references: [id], onDelete: Cascade)
+  originWarehouse  Warehouse?              @relation(fields: [originWarehouseId], references: [id], onDelete: SetNull)
+  items            ShipmentItem[]
+  assignments      ShipmentAssignment[]
+  statusHistory    ShipmentStatusHistory[]
+  trackingEvents   ShipmentTrackingEvent[]
+  documents        ShipmentDocument[]
+  deliveryProofs   DeliveryProof[]
+  exceptions       ShipmentException[]
+
+  @@index([orderId, status])
+  @@index([farmerProfileId, status])
+  @@index([buyerProfileId, status])
+  @@index([logisticsProfileId, status])
+  @@index([status, createdAt])
+}
+
+model ShipmentItem {
+  id                  String     @id @default(uuid())
+  shipmentId          String
+  orderItemId         String
+  batchId             String
+  milletType          MilletType
+  varietyName         String
+  quantity            Decimal    @db.Decimal(12, 3)
+  weightUnit          WeightUnit
+  quantityKg          Decimal    @db.Decimal(14, 3)
+  deliveredQuantityKg Decimal    @default(0) @db.Decimal(14, 3)
+
+  shipment  Shipment          @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  orderItem PurchaseOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  batch     InventoryBatch    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@unique([shipmentId, orderItemId])
+  @@index([shipmentId])
+  @@index([orderItemId])
+  @@index([batchId])
+}
+
+model ShipmentAssignment {
+  id                         String    @id @default(uuid())
+  shipmentId                 String
+  logisticsProfileId         String
+  assignedById               String
+  previousLogisticsProfileId String?
+  reason                     String?
+  isActive                   Boolean   @default(true)
+  assignedAt                 DateTime  @default(now())
+  unassignedAt               DateTime?
+
+  shipment                 Shipment          @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  logisticsProfile         LogisticsProfile  @relation("CurrentLogisticsAssignments", fields: [logisticsProfileId], references: [id], onDelete: Cascade)
+  previousLogisticsProfile LogisticsProfile? @relation("PreviousLogisticsAssignments", fields: [previousLogisticsProfileId], references: [id], onDelete: SetNull)
+  assignedBy               User              @relation("AssignedShipmentsBy", fields: [assignedById], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, assignedAt])
+  @@index([logisticsProfileId, isActive])
+}
+
+model ShipmentStatusHistory {
+  id             String          @id @default(uuid())
+  shipmentId     String
+  previousStatus ShipmentStatus?
+  newStatus      ShipmentStatus
+  updatedById    String
+  location       String?
+  remarks        String?
+  createdAt      DateTime        @default(now())
+
+  shipment  Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  updatedBy User     @relation(fields: [updatedById], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, createdAt])
+}
+
+model ShipmentTrackingEvent {
+  id                  String         @id @default(uuid())
+  shipmentId          String
+  actorId             String
+  status              ShipmentStatus
+  eventType           String
+  location            String
+  city                String?
+  state               String?
+  description         String
+  estimatedDeliveryAt DateTime?
+  occurredAt          DateTime       @default(now())
+  createdAt           DateTime       @default(now())
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  actor    User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, occurredAt])
+}
+
+model ShipmentDocument {
+  id               String               @id @default(uuid())
+  shipmentId       String
+  uploadedById     String
+  documentType     ShipmentDocumentType
+  storageKey       String               @unique
+  originalFileName String
+  mimeType         String
+  fileSizeBytes    Int
+  sha256Checksum   String
+  encryptionIv     String
+  encryptionTag    String
+  scanStatus       MalwareScanStatus    @default(PENDING)
+  scanDetails      String?
+  notes            String?
+  uploadedAt       DateTime             @default(now())
+
+  shipment      Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  uploadedBy    User           @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  deliveryProof DeliveryProof?
+
+  @@index([shipmentId, documentType])
+  @@index([uploadedById])
+}
+
+model DeliveryProof {
+  id                       String     @id @default(uuid())
+  shipmentId               String
+  proofStage               ProofStage
+  documentId               String?    @unique
+  recordedById             String
+  receiverName             String?
+  receiverRoleOrRelation   String?
+  deliveredQuantityKg      Decimal?   @db.Decimal(14, 3)
+  conditionNotes           String?
+  confirmedAt              DateTime   @default(now())
+  createdAt                DateTime   @default(now())
+
+  shipment   Shipment          @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  document   ShipmentDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  recordedBy User              @relation(fields: [recordedById], references: [id], onDelete: Cascade)
+
+  @@unique([shipmentId, proofStage])
+  @@index([shipmentId])
+}
+
+model ShipmentException {
+  id                 String                  @id @default(uuid())
+  shipmentId         String
+  raisedById         String
+  resolvedById       String?
+  exceptionType      ShipmentExceptionType
+  severity           ExceptionSeverity       @default(MEDIUM)
+  title              String
+  description        String
+  affectedQuantityKg Decimal?                @db.Decimal(14, 3)
+  status             ShipmentExceptionStatus @default(OPEN)
+  resolutionNotes    String?
+  resolutionAction   String?
+  resolvedAt         DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  raisedBy   User     @relation("RaisedShipmentExceptions", fields: [raisedById], references: [id], onDelete: Cascade)
+  resolvedBy User?    @relation("ResolvedShipmentExceptions", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([shipmentId, status])
+  @@index([status, createdAt])
+}
+
+model Payment {
+  id                       String                 @id @default(uuid())
+  paymentNumber            String                 @unique
+  purchaseOrderId          String
+  buyerProfileId           String
+  expectedAmountPaise      BigInt
+  capturedAmountPaise      BigInt                 @default(0)
+  refundedAmountPaise      BigInt                 @default(0)
+  currency                 String                 @default("INR")
+  paymentStatus            PaymentStatus          @default(CREATED)
+  paymentMethod            String?
+  gatewayProvider          PaymentGatewayProvider @default(RAZORPAY)
+  activeGatewayOrderId     String?                @unique
+  capturedGatewayPaymentId String?                @unique
+  idempotencyKey           String                 @unique
+  expiresAt                 DateTime?
+  paidAt                    DateTime?
+  lastReconciledAt          DateTime?
+  lastReconciliationResult  String?
+  reconciliationAttempts    Int                    @default(0)
+  lastReconciliationError   String?
+  createdById               String
+  createdAt                 DateTime               @default(now())
+  updatedAt                 DateTime               @updatedAt
+
+  purchaseOrder PurchaseOrder         @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  buyerProfile  BuyerProfile          @relation(fields: [buyerProfileId], references: [id], onDelete: Restrict)
+  createdBy     User                  @relation("CreatedPayments", fields: [createdById], references: [id], onDelete: Restrict)
+  attempts      PaymentAttempt[]
+  transactions  PaymentTransaction[]
+  webhookEvents PaymentWebhookEvent[]
+  refunds       Refund[]
+  earnings      FarmerEarning[]
+
+  @@index([purchaseOrderId, paymentStatus])
+  @@index([buyerProfileId, createdAt])
+  @@index([paymentStatus, expiresAt])
+}
+
+model PaymentAttempt {
+  id               String                 @id @default(uuid())
+  paymentId        String
+  attemptNumber    Int
+  gatewayProvider  PaymentGatewayProvider @default(RAZORPAY)
+  gatewayOrderId   String                 @unique
+  gatewayPaymentId String?                @unique
+  attemptStatus    PaymentAttemptStatus   @default(INITIATED)
+  amountPaise      BigInt
+  currency         String                 @default("INR")
+  idempotencyKey   String                 @unique
+  failureCode      String?
+  failureReason    String?
+  initiatedAt      DateTime               @default(now())
+  completedAt      DateTime?
+  createdAt        DateTime               @default(now())
+
+  payment      Payment              @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  transactions PaymentTransaction[]
+
+  @@unique([paymentId, attemptNumber])
+  @@index([paymentId, createdAt])
+  @@index([attemptStatus, initiatedAt])
+}
+
+model PaymentTransaction {
+  id                   String                 @id @default(uuid())
+  transactionNumber    String                 @unique
+  transactionType      PaymentTransactionType
+  paymentId            String?
+  paymentAttemptId     String?
+  orderPaymentRecordId String?
+  webhookEventId       String?
+  refundId             String?
+  settlementId         String?
+  amountPaise          BigInt
+  currency             String                 @default("INR")
+  gatewayRef           String?
+  actorId              String?
+  remarks              String?
+  createdAt            DateTime               @default(now())
+
+  payment            Payment?             @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  paymentAttempt     PaymentAttempt?      @relation(fields: [paymentAttemptId], references: [id], onDelete: Restrict)
+  orderPaymentRecord OrderPaymentRecord?  @relation(fields: [orderPaymentRecordId], references: [id], onDelete: Restrict)
+  webhookEvent       PaymentWebhookEvent? @relation(fields: [webhookEventId], references: [id], onDelete: Restrict)
+  refund             Refund?              @relation(fields: [refundId], references: [id], onDelete: Restrict)
+  settlement         FarmerSettlement?    @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  actor              User?                @relation("ActorPaymentTransactions", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([paymentId, createdAt])
+  @@index([paymentAttemptId, createdAt])
+  @@index([orderPaymentRecordId, createdAt])
+  @@index([webhookEventId])
+  @@index([refundId, createdAt])
+  @@index([settlementId, createdAt])
+  @@index([transactionType, createdAt])
+}
+
+model PaymentWebhookEvent {
+  id                String                  @id @default(uuid())
+  gatewayProvider   PaymentGatewayProvider  @default(RAZORPAY)
+  gatewayEventId    String
+  eventType         String
+  gatewayPaymentId  String?
+  gatewayOrderId    String?
+  gatewayRefundId   String?
+  gatewayPayoutId   String?
+  payloadHash       String
+  signatureVerified Boolean                 @default(false)
+  processingStatus  WebhookProcessingStatus @default(RECEIVED)
+  isRetryable       Boolean                 @default(false)
+  retryCount        Int                     @default(0)
+  lastError         String?
+  safeMetadata      Json?
+  paymentId         String?
+  refundId          String?
+  settlementId      String?
+  receivedAt        DateTime                @default(now())
+  processedAt       DateTime?
+
+  payment      Payment?             @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  refund       Refund?              @relation(fields: [refundId], references: [id], onDelete: Restrict)
+  settlement   FarmerSettlement?    @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  transactions PaymentTransaction[]
+
+  @@unique([gatewayProvider, gatewayEventId])
+  @@index([processingStatus, receivedAt])
+  @@index([eventType, receivedAt])
+  @@index([gatewayPaymentId])
+  @@index([gatewayOrderId])
+  @@index([gatewayRefundId])
+  @@index([gatewayPayoutId])
+  @@index([paymentId])
+  @@index([refundId])
+  @@index([settlementId])
+}
+
+model Refund {
+  id                       String       @id @default(uuid())
+  refundNumber             String       @unique
+  paymentId                String
+  purchaseOrderId          String
+  orderDisputeId           String?
+  amountPaise              BigInt
+  currency                 String       @default("INR")
+  reason                   String
+  internalAdminNotes       String?
+  buyerMessage             String?
+  refundStatus             RefundStatus @default(PENDING_APPROVAL)
+  gatewayRefundId          String?      @unique
+  idempotencyKey           String       @unique
+  requestedById            String
+  approvedById             String?
+  rejectedById             String?
+  rejectedReason           String?
+  failureCode              String?
+  failureReason            String?
+  reconciliationAttempts   Int          @default(0)
+  lastReconciledAt         DateTime?
+  lastReconciliationResult String?
+  lastReconciliationError  String?
+  requestedAt              DateTime     @default(now())
+  approvedAt               DateTime?
+  submittedAt              DateTime?
+  processedAt              DateTime?
+  rejectedAt               DateTime?
+  updatedAt                DateTime     @updatedAt
+
+  payment       Payment               @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder         @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  orderDispute  OrderDispute?         @relation(fields: [orderDisputeId], references: [id], onDelete: SetNull)
+  requestedBy   User                  @relation("RequestedRefunds", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy    User?                 @relation("ApprovedRefunds", fields: [approvedById], references: [id], onDelete: Restrict)
+  rejectedBy    User?                 @relation("RejectedRefunds", fields: [rejectedById], references: [id], onDelete: Restrict)
+  attempts      RefundAttempt[]
+  transactions  PaymentTransaction[]
+  webhookEvents PaymentWebhookEvent[]
+
+  @@index([paymentId, refundStatus])
+  @@index([purchaseOrderId, refundStatus])
+  @@index([refundStatus, requestedAt])
+  @@index([requestedById, requestedAt])
+  @@index([orderDisputeId])
+}
+
+model RefundAttempt {
+  id                String                 @id @default(uuid())
+  refundId          String
+  attemptNumber     Int
+  gatewayProvider   PaymentGatewayProvider @default(RAZORPAY)
+  gatewayRequestRef String                 @unique
+  gatewayRefundId   String?
+  attemptStatus     RefundAttemptStatus    @default(INITIATED)
+  retryCount        Int                    @default(0)
+  errorCategory     String?
+  failureCode       String?
+  failureReason     String?
+  attemptedAt       DateTime               @default(now())
+  completedAt       DateTime?
+
+  refund Refund @relation(fields: [refundId], references: [id], onDelete: Restrict)
+
+  @@unique([refundId, attemptNumber])
+  @@index([refundId, attemptNumber])
+  @@index([attemptStatus, attemptedAt])
+}
+
+model FarmerBankAccount {
+  id                      String             @id @default(uuid())
+  farmerProfileId         String
+  accountHolderName       String
+  bankName                String
+  ifscCode                String
+  accountNumberCiphertext String
+  accountNumberIv         String
+  accountNumberAuthTag    String
+  accountNumberLast4      String
+  accountFingerprintHash  String
+  consentAcceptedAt       DateTime
+  payoutBeneficiaryId     String?            @unique
+  cancelledChequeDocId    String?
+  verificationStatus      VerificationStatus @default(PENDING)
+  verificationNotes       String?
+  verifiedById            String?
+  verifiedAt              DateTime?
+  isDefault               Boolean            @default(true)
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  farmerProfile FarmerProfile      @relation(fields: [farmerProfileId], references: [id], onDelete: Restrict)
+  verifiedBy    User?              @relation("VerifiedBankAccounts", fields: [verifiedById], references: [id], onDelete: Restrict)
+  settlements   FarmerSettlement[]
+
+  @@unique([farmerProfileId, accountFingerprintHash])
+  @@index([farmerProfileId, verificationStatus])
+  @@index([farmerProfileId, isDefault])
+}
+
+model FarmerEarning {
+  id                   String                   @id @default(uuid())
+  earningNumber        String                   @unique
+  entryType            EarningEntryType         @default(ORDER_PROCEEDS)
+  farmerProfileId      String
+  purchaseOrderId      String
+  purchaseOrderItemId  String?
+  paymentId            String
+  grossAmountPaise     BigInt
+  refundDeductionPaise BigInt                   @default(0)
+  platformFeePaise     BigInt                   @default(0)
+  otherDeductionsPaise BigInt                   @default(0)
+  netPayablePaise      BigInt
+  feePolicyStatus      String                   @default("PENDING_OWNER_APPROVAL")
+  platformFeeBps       Int                      @default(0)
+  currency             String                   @default("INR")
+  eligibilityStatus    EarningEligibilityStatus @default(PENDING_ELIGIBILITY)
+  eligibilityReason    String?
+  eligibleAt           DateTime?
+  settlementId         String?
+  parentEarningId      String?
+  auditReference       String?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+
+  farmerProfile       FarmerProfile         @relation(fields: [farmerProfileId], references: [id], onDelete: Restrict)
+  purchaseOrder       PurchaseOrder         @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  purchaseOrderItem   PurchaseOrderItem?    @relation(fields: [purchaseOrderItemId], references: [id], onDelete: Restrict)
+  payment             Payment               @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  settlement          FarmerSettlement?     @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  parentEarning       FarmerEarning?        @relation("EarningCompensations", fields: [parentEarningId], references: [id], onDelete: SetNull)
+  compensations       FarmerEarning[]       @relation("EarningCompensations")
+  settlementLineItems SettlementLineItem[]
+  adjustments         FinancialAdjustment[]
+
+  @@index([farmerProfileId, eligibilityStatus])
+  @@index([purchaseOrderId])
+  @@index([paymentId])
+  @@index([settlementId])
+  @@index([createdAt])
+}
+
+model FarmerSettlement {
+  id                       String           @id @default(uuid())
+  settlementNumber         String           @unique
+  farmerProfileId          String
+  bankAccountId            String?
+  grossAmountPaise         BigInt
+  platformFeePaise         BigInt           @default(0)
+  deductionsPaise          BigInt           @default(0)
+  netAmountPaise           BigInt
+  currency                 String           @default("INR")
+  settlementStatus         SettlementStatus @default(PENDING)
+  payoutProvider           PayoutProvider   @default(RAZORPAYX)
+  payoutReference          String?          @unique
+  utrNumber                String?
+  idempotencyKey           String           @unique
+  requestedById            String
+  approvedById             String?
+  rejectedById             String?
+  holdReason               String?
+  rejectedReason           String?
+  internalAdminNotes       String?
+  failureCode              String?
+  failureReason            String?
+  reconciliationAttempts   Int              @default(0)
+  lastReconciledAt         DateTime?
+  lastReconciliationResult String?
+  lastReconciliationError  String?
+  approvedAt               DateTime?
+  submittedAt              DateTime?
+  completedAt              DateTime?
+  rejectedAt               DateTime?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+
+  farmerProfile FarmerProfile         @relation(fields: [farmerProfileId], references: [id], onDelete: Restrict)
+  bankAccount   FarmerBankAccount?    @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+  requestedBy   User                  @relation("RequestedSettlements", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy    User?                 @relation("ApprovedSettlements", fields: [approvedById], references: [id], onDelete: Restrict)
+  rejectedBy    User?                 @relation("RejectedSettlements", fields: [rejectedById], references: [id], onDelete: Restrict)
+  earnings      FarmerEarning[]
+  lineItems     SettlementLineItem[]
+  attempts      PayoutAttempt[]
+  transactions  PaymentTransaction[]
+  webhookEvents PaymentWebhookEvent[]
+  adjustments   FinancialAdjustment[]
+
+  @@index([farmerProfileId, settlementStatus])
+  @@index([settlementStatus, createdAt])
+  @@index([bankAccountId])
+}
+
+model SettlementLineItem {
+  id              String                 @id @default(uuid())
+  settlementId    String
+  earningId       String?
+  lineType        SettlementLineItemType
+  description     String
+  signedAmountPaise BigInt
+  currency        String                 @default("INR")
+  createdAt       DateTime               @default(now())
+
+  settlement FarmerSettlement @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  earning    FarmerEarning?   @relation(fields: [earningId], references: [id], onDelete: Restrict)
+
+  @@index([settlementId])
+  @@index([earningId])
+}
+
+model PayoutAttempt {
+  id                String              @id @default(uuid())
+  settlementId      String
+  attemptNumber     Int
+  payoutProvider    PayoutProvider      @default(RAZORPAYX)
+  gatewayRequestRef String              @unique
+  payoutReference   String?
+  attemptStatus     PayoutAttemptStatus @default(INITIATED)
+  retryCount        Int                 @default(0)
+  errorCategory     String?
+  failureCode       String?
+  failureReason     String?
+  attemptedAt       DateTime            @default(now())
+  completedAt       DateTime?
+
+  settlement FarmerSettlement @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+
+  @@unique([settlementId, attemptNumber])
+  @@index([settlementId, attemptNumber])
+  @@index([attemptStatus, attemptedAt])
+}
+
+model FinancialAdjustment {
+  id               String   @id @default(uuid())
+  adjustmentNumber String   @unique
+  farmerProfileId  String
+  purchaseOrderId  String?
+  earningId        String?
+  settlementId     String?
+  isCredit         Boolean
+  amountPaise      BigInt
+  currency         String   @default("INR")
+  reason           String
+  requestedById    String
+  approvedById     String?
+  approvedAt       DateTime?
+  createdAt        DateTime @default(now())
+
+  farmerProfile FarmerProfile     @relation(fields: [farmerProfileId], references: [id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder?    @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  earning       FarmerEarning?    @relation(fields: [earningId], references: [id], onDelete: Restrict)
+  settlement    FarmerSettlement? @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  requestedBy   User              @relation("RequestedAdjustments", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy    User?             @relation("ApprovedAdjustments", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  @@index([farmerProfileId, createdAt])
+  @@index([purchaseOrderId])
+  @@index([settlementId])
+}
+
+enum JobRunStatus {
+  STARTED
+  SUCCEEDED
+  SKIPPED_LOCKED
+  FAILED
+}
+
+model ScheduledJobRun {
+  id           String       @id @default(uuid())
+  jobName      String
+  lockKey      String
+  status       JobRunStatus
+  triggeredBy  String       @default("SCHEDULED")
+  actorId      String?
+  attemptCount Int          @default(1)
+  durationMs   Int?
+  summary      Json?
+  errorMessage String?
+  startedAt    DateTime     @default(now())
+  completedAt  DateTime?
+
+  @@index([jobName, startedAt])
+  @@index([status, startedAt])
+}

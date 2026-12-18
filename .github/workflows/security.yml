@@ -1,0 +1,71 @@
+name: MilletConnect Security & Dependency Audit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Gitleaks Repository Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-audit:
+    name: Production Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Audit backend production dependencies (fail on CRITICAL)
+        working-directory: backend
+        run: |
+          npm audit --omit=dev --audit-level=critical
+
+      - name: Audit frontend production dependencies (fail on CRITICAL)
+        working-directory: frontend
+        run: |
+          npm audit --omit=dev --audit-level=critical
+
+  static-policy-checks:
+    name: Repository Financial & Secret Policy Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify production example enforces fail-closed payment/payout safety
+        run: |
+          grep -q "^RAZORPAY_MODE=test$" backend/.env.production.example
+          grep -q "^PAYOUTS_ENABLED=false$" backend/.env.production.example
+          grep -q "^RAZORPAY_MODE=test$" backend/.env.staging.example
+          grep -q "^PAYOUTS_ENABLED=false$" backend/.env.staging.example
+
+      - name: Verify zero real .env files or storage files exist in tracked tree
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.(local|staging|production)$)|\.enc$|storage/private-kyc/'; then
+            echo "Forbidden sensitive or storage file tracked in Git!"
+            exit 1
+          fi

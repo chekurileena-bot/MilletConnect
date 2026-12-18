@@ -1,0 +1,22 @@
+# Narrowly scoped Gitleaks allowlist keeping all default detectors active
+title = "MilletConnect Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow explicit placeholder tokens and synthetic CI/unit-test mock strings only"
+regexes = [
+  '''replace_with_[A-Za-z0-9_]+''',
+  '''<[a-z0-9_]+>''',
+  '''millet_ci_ephemeral_password''',
+  '''change_me_local_dev_password''',
+  '''rzp_test_replace_with_test_key_id''',
+  '''rzp_test_<[^>]+>''',
+  '''millet_local_dev_only''',
+]
+paths = [
+  '''\.env\.example$''',
+  '''\.env\.staging\.example$''',
+  '''\.env\.production\.example$''',
+]

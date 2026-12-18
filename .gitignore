@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep safe *.example templates tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Logs, coverage & TypeScript build caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+coverage/
+*.tsbuildinfo
+
+# Playwright & test reports
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Private storage, encrypted KYC/documents, crop uploads & local PostgreSQL data
+/storage/
+/backend/storage/
+**/storage/private-kyc/
+**/storage/crop-images/
+*.enc
+
+# Internal operational, legal & security assessment reports (preserved locally, excluded from public Git)
+docs/phase-8/final-production-blockers.md
+docs/phase-8/business-legal-prerequisites-register.md
+docs/phase-8/security-assessment-report.md
+pgdata/
+*.sqlite
+*.db
+*.sql.gz
+dump.sql
+
+# Local certificates & private keys
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Temporary & OS files
+tmp/
+temp/
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

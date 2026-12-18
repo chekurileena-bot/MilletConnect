@@ -1,0 +1,281 @@
+name: MilletConnect CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TZ: Asia/Kolkata
+  DEFAULT_COUNTRY: IN
+  DEFAULT_CURRENCY: INR
+  DEFAULT_TIMEZONE: Asia/Kolkata
+
+jobs:
+  backend-quality:
+    name: Backend Typecheck, Prisma, Unit Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Generate and validate Prisma Client
+        env:
+          DATABASE_URL: postgresql://ci_placeholder:ci_placeholder@localhost:5432/milletconnect_ci?schema=public
+        run: |
+          npx prisma generate
+          npx prisma validate
+
+      - name: Backend TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Backend production build
+        run: npm run build
+
+      - name: Backend Vitest unit & RBAC suite
+        run: npm test
+
+  frontend-quality:
+    name: Frontend Typecheck, ESLint & Next.js Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Frontend TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Frontend ESLint
+        run: npm run lint
+
+      - name: Frontend production build (standalone)
+        env:
+          NEXT_PUBLIC_API_URL: /api/v1
+          NEXT_PUBLIC_APP_NAME: MilletConnect
+          NEXT_PUBLIC_DEFAULT_TIMEZONE: Asia/Kolkata
+          NEXT_PUBLIC_DEFAULT_CURRENCY: INR
+          ALLOW_LOCALHOST_IMAGES: "false"
+        run: npm run build
+
+  postgres-integration:
+    name: PostgreSQL 16 Migration & Seeding Check
+    runs-on: ubuntu-latest
+    needs: [backend-quality]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: millet_ci_user
+          POSTGRES_PASSWORD: millet_ci_ephemeral_password
+          POSTGRES_DB: milletconnect_ci
+          TZ: Asia/Kolkata
+          PGTZ: Asia/Kolkata
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U millet_ci_user -d milletconnect_ci"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Deploy Prisma migrations & verify idempotent seed
+        env:
+          DATABASE_URL: postgresql://millet_ci_user:millet_ci_ephemeral_password@localhost:5432/milletconnect_ci?schema=public
+          SEED_DEFAULT_PASSWORD: MilletCiTest@2026!
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma migrate status
+          npm run db:seed
+          npm run db:seed
+
+  playwright-e2e:
+    name: Full-Stack Playwright E2E Verification
+    runs-on: ubuntu-latest
+    needs: [postgres-integration, frontend-quality]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: millet_ci_user
+          POSTGRES_PASSWORD: millet_ci_ephemeral_password
+          POSTGRES_DB: milletconnect_ci
+          TZ: Asia/Kolkata
+          PGTZ: Asia/Kolkata
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U millet_ci_user -d milletconnect_ci"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies and build apps
+        env:
+          DATABASE_URL: postgresql://millet_ci_user:millet_ci_ephemeral_password@localhost:5432/milletconnect_ci?schema=public
+          NEXT_PUBLIC_API_URL: http://localhost:5000/api/v1
+          NEXT_PUBLIC_APP_NAME: MilletConnect
+          NEXT_PUBLIC_DEFAULT_TIMEZONE: Asia/Kolkata
+          NEXT_PUBLIC_DEFAULT_CURRENCY: INR
+          ALLOW_LOCALHOST_IMAGES: "true"
+        run: |
+          (cd backend && npm ci && npx prisma generate && npm run build)
+          (cd frontend && npm ci && npm run build)
+          cp -r frontend/public frontend/.next/standalone/public
+          cp -r frontend/.next/static frontend/.next/standalone/.next/static
+
+      - name: Provision ephemeral CI environment & seed database
+        run: |
+          cat <<EOF > backend/.env
+          NODE_ENV=development
+          APP_ENV=local
+          PORT=5000
+          TRUST_PROXY_HOPS=0
+          TZ=Asia/Kolkata
+          FRONTEND_URL=http://localhost:3000
+          DATABASE_URL=postgresql://millet_ci_user:millet_ci_ephemeral_password@localhost:5432/milletconnect_ci?schema=public
+          JWT_ACCESS_SECRET=$(openssl rand -hex 32)
+          JWT_REFRESH_SECRET=$(openssl rand -hex 32)
+          KYC_ENCRYPTION_KEY=$(openssl rand -hex 32)
+          BANK_ACCOUNT_ENCRYPTION_KEY=$(openssl rand -hex 32)
+          SEED_DEFAULT_PASSWORD=MilletCiTest@2026!
+          RAZORPAY_MODE=test
+          PAYOUTS_ENABLED=false
+          PLATFORM_FEE_BPS=0
+          EOF
+          (cd backend && npx prisma migrate deploy && npm run db:seed)
+
+      - name: Install Playwright Chromium browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Start backend & frontend and execute Playwright suite
+        working-directory: frontend
+        env:
+          CI: "true"
+        run: |
+          (cd ../backend && node dist/server.js >/tmp/ci-backend.log 2>&1 &)
+          (PORT=3000 HOSTNAME=0.0.0.0 node .next/standalone/server.js >/tmp/ci-frontend.log 2>&1 &)
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5000/api/v1/health >/dev/null && curl -fsS http://127.0.0.1:3000/ >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          npx playwright test --reporter=list
+
+      - name: Upload Playwright failure traces & reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 7
+
+  container-validation:
+    name: Docker Compose & Multi-Stage Image Validation
+    runs-on: ubuntu-latest
+    needs: [backend-quality, frontend-quality]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose configs
+        env:
+          STAGING_POSTGRES_USER: ci_compose_check_user
+          STAGING_POSTGRES_PASSWORD: ci_compose_check_password
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.staging.yml config --quiet
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend & frontend container images (local load only, no push)
+        run: |
+          docker build -t milletconnect-backend:ci ./backend
+          docker build -t milletconnect-frontend:ci ./frontend
+
+      - name: Verify non-root container runtime & zero embedded .env files
+        run: |
+          docker run --rm --entrypoint sh milletconnect-backend:ci -c 'test "$(id -u)" -ne 0 && test ! -f /app/.env'
+          docker run --rm --entrypoint sh milletconnect-frontend:ci -c 'test "$(id -u)" -ne 0 && test ! -f /app/.env && test ! -f /app/.env.local'
+
+      - name: Trivy container image scan (backend)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: milletconnect-backend:ci
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Trivy container image scan (frontend)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: milletconnect-frontend:ci
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH

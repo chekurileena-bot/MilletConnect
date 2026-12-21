@@ -140,6 +140,8 @@ jobs:
           SEED_DEFAULT_PASSWORD: MilletCiTest@2026!
         run: |
           npx prisma generate
+          npx prisma db execute --file prisma/migrations/20261213171500_init/migration.sql --schema prisma/schema.prisma
+          npx prisma migrate resolve --applied 20261213171500_init
           npx prisma migrate deploy
           npx prisma migrate status
           npm run db:seed
@@ -207,7 +209,7 @@ jobs:
           PAYOUTS_ENABLED=false
           PLATFORM_FEE_BPS=0
           EOF
-          (cd backend && npx prisma migrate deploy && npm run db:seed)
+          (cd backend && npx prisma db execute --file prisma/migrations/20261213171500_init/migration.sql --schema prisma/schema.prisma && npx prisma migrate resolve --applied 20261213171500_init && npx prisma migrate deploy && npm run db:seed)
 
       - name: Install Playwright Chromium browser
         working-directory: frontend
@@ -268,7 +270,7 @@ jobs:
           docker run --rm --entrypoint sh milletconnect-frontend:ci -c 'test "$(id -u)" -ne 0 && test ! -f /app/.env && test ! -f /app/.env.local'
 
       - name: Trivy container image scan (backend)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: milletconnect-backend:ci
           format: table
@@ -277,7 +279,7 @@ jobs:
           severity: CRITICAL,HIGH
 
       - name: Trivy container image scan (frontend)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: milletconnect-frontend:ci
           format: table
